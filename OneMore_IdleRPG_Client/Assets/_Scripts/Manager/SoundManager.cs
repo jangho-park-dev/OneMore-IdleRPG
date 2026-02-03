@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SoundManager : Singleton<SoundManager>
@@ -20,14 +21,26 @@ public class SoundManager : Singleton<SoundManager>
 	private void Awake()
 	{
 		DontDestroyOnLoad(this.gameObject);
+		SceneManager.sceneLoaded += OnSceneLoaded;
 	}
 
-	private void Start()
+	private void OnDestroy()
 	{
-		Button[] buttons = FindObjectsOfType<Button>(true); // 비활성 포함
+		SceneManager.sceneLoaded -= OnSceneLoaded;
+	}
+
+	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+	{
+		BindButtonSounds();
+	}
+
+	private void BindButtonSounds()
+	{
+		Button[] buttons = FindObjectsOfType<Button>(true);
 
 		foreach (var btn in buttons)
 		{
+			btn.onClick.RemoveListener(PlayButtonClick); // 중복 방지
 			btn.onClick.AddListener(PlayButtonClick);
 		}
 
